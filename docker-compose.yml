@@ -1,0 +1,23 @@
+# Docker Compose configuration for Adam MCP Server
+# Remove version as it's now obsolete in newer Docker Compose versions
+
+services:
+  adam-mcp-server:
+    build: .
+    image: adam-mcp-server:latest
+    container_name: adam-server
+    ports:
+      - "8080:8080"
+    environment:
+      - CLAUDE_API_KEY=${CLAUDE_API_KEY}
+      - MCP_PORT=8080
+      - LOG_LEVEL=Information
+    volumes:
+      - ./conversations:/app/conversations
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/mcp/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
